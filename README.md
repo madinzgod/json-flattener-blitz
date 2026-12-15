@@ -14,6 +14,7 @@ order, and writes RFC 4180-style CSV with LF line ends to `/output/<id>.out`.
 
 Design for speed: one `JSON.parse`, a recursive walk storing flat
 `[columnIndex, cell]` pairs per row, a null-prototype object as the column
-index map, one default sort of the column names, then sparse row arrays
-joined into a single output string written in one call. Verified byte-for-byte
-against all five public examples, including the 0.8 MB practice case.
+index map, one default sort of the column names, an `Int32Array` position
+map, then sparse row arrays joined into a single output string written in
+one call. Verified byte-for-byte against the public examples, including the
+0.8 MB practice case.

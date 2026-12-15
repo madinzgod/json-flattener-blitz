@@ -1,8 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const inDir = '/input';
-const name = readdirSync(inDir)[0];
-const rows = JSON.parse(readFileSync(inDir + '/' + name, 'utf8'));
+const name = readdirSync('/input')[0];
+const rows = JSON.parse(readFileSync('/input/' + name, 'utf8'));
 
 const colIndex = Object.create(null);
 const colNames = [];
@@ -14,7 +13,7 @@ function fmt(v) {
   const t = typeof v;
   if (t === 'string') return v;
   if (t === 'object') return JSON.stringify(v);
-  return String(v);
+  return '' + v;
 }
 
 function walk(obj, prefix, out) {
@@ -44,17 +43,17 @@ for (let r = 0; r < rows.length; r++) {
 }
 
 const sorted = colNames.slice().sort();
-const pos = new Array(colNames.length);
+const pos = new Int32Array(colNames.length);
 for (let i = 0; i < sorted.length; i++) pos[colIndex[sorted[i]]] = i;
 
 function quote(s) {
   return s !== '' && quoteRe.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
-const parts = [];
+const parts = new Array(flatRows.length + 1);
 const header = new Array(sorted.length);
 for (let i = 0; i < sorted.length; i++) header[i] = quote(sorted[i]);
-parts.push(header.join(','));
+parts[0] = header.join(',');
 
 const n = colNames.length;
 for (let r = 0; r < flatRows.length; r++) {
@@ -63,7 +62,7 @@ for (let r = 0; r < flatRows.length; r++) {
   for (let i = 0; i < out.length; i += 2) {
     cells[pos[out[i]]] = quote(out[i + 1]);
   }
-  parts.push(cells.join(','));
+  parts[r + 1] = cells.join(',');
 }
 
 writeFileSync('/output/' + name.replace(/\.in$/, '.out'), parts.join('\n') + '\n');
